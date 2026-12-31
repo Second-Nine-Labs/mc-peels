@@ -18,14 +18,14 @@ import { MascotMark } from '@/components/MascotMark';
 import { Button, ErrorBanner, Field } from '@/components/ui';
 import { openLegal } from '@/lib/legal';
 import { supabase } from '@/lib/supabase';
-import { usePalette } from '@/lib/theme';
+import { darkPalette, usePalette } from '@/lib/theme';
 
 const BANANA = require('../../assets/brand/banana.png');
 const NAV_H = 60;
 // The "honest" band is a deliberately dark trust band — fixed colors, not
 // theme-derived, so it doesn't invert (and vanish) in dark mode.
-const HONEST_INK = '#152238';
-const HONEST_MUTED = 'rgba(213,234,255,0.78)';
+const HONEST_INK = '#221C18';
+const HONEST_MUTED = 'rgba(243,233,220,0.78)';
 
 const REASSURANCE = ['You always check out yourself', 'we never see your card', 'filters, not guarantees'];
 
@@ -105,12 +105,12 @@ export default function SignInScreen() {
 
   // ---- Nav (sticky) ----
   const nav = (
-    <View style={[styles.nav, { backgroundColor: p.background, borderBottomColor: 'rgba(255,255,255,0.18)' }]}>
+    <View style={[styles.nav, { backgroundColor: p.background, borderBottomColor: p.border }]}>
       <View style={styles.navInner}>
         <View style={styles.brand}>
           <Image source={BANANA} style={styles.navBanana} resizeMode="contain" />
           <View>
-            <Text style={styles.brandName}>MC Peels</Text>
+            <Text style={[styles.brandName, { color: p.onBg }]}>MC Peels</Text>
             <Text style={[styles.brandSub, { color: p.onBgMuted }]}>By Second 9 Labs</Text>
           </View>
         </View>
@@ -175,7 +175,7 @@ export default function SignInScreen() {
             at <Text style={{ color: p.text, fontWeight: '700' }}>your preferred store</Text>
           </Text>
           <View style={[styles.ticketCheckout, { backgroundColor: p.primary }]}>
-            <Text style={styles.ticketCheckoutText}>Check out on Instacart</Text>
+            <Text style={[styles.ticketCheckoutText, { color: p.onPrimary }]}>Check out on Instacart</Text>
             <Ionicons name="arrow-forward" size={14} color="#fff" />
           </View>
         </View>
@@ -187,9 +187,9 @@ export default function SignInScreen() {
     <View style={[styles.hero, { backgroundColor: p.background }]}>
       <View style={[styles.inner, styles.heroInner, wide && styles.heroInnerWide]}>
         <View style={wide ? styles.heroCol : styles.stack}>
-          <View style={[styles.eyebrow, { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
+          <View style={[styles.eyebrow, { backgroundColor: p.chip }]}>
             <View style={[styles.eyebrowDot, { backgroundColor: p.accent }]} />
-            <Text style={styles.eyebrowText}>Groceries, in plain words</Text>
+            <Text style={[styles.eyebrowText, { color: p.onBg }]}>Groceries, in plain words</Text>
           </View>
           <Text style={[styles.h1, { color: p.onBg, fontSize: wide ? 58 : 42, lineHeight: wide ? 60 : 46 }]}>
             Just <Text style={{ color: p.accent }}>say</Text> what you want.
@@ -254,12 +254,12 @@ export default function SignInScreen() {
   // ---- Why it's different ----
   const cards = [
     { icon: 'list-outline', bg: p.tintSoft, ic: p.tint, title: 'One profile, every cart', body: 'Set your household’s diet once — organic, grass-fed, the brands you trust, the stuff you steer clear of. It applies to every order without you lifting a finger.' },
-    { icon: 'sparkles-outline', bg: p.accentSoft, ic: '#9A6B00', title: 'An app and an assistant', body: 'Use MC Peels yourself on your phone, or let your AI assistant place the order for you. Same brain behind both doors — your diet applies either way.' },
+    { icon: 'sparkles-outline', bg: p.accentSoft, ic: p.accentInk, title: 'An app and an assistant', body: 'Use MC Peels yourself on your phone, or let your AI assistant place the order for you. Same brain behind both doors — your diet applies either way.' },
     { icon: 'shield-checkmark-outline', bg: p.successSoft, ic: p.success, title: 'Honest about the hard parts', body: 'Filters are preferences, not promises. For real allergies, you’re the last set of eyes at checkout — and we tell you so, every time. No over-promising.' },
   ] as const;
 
   const whyDifferent = (
-    <View style={[styles.section, { backgroundColor: '#EDF5FE' }]}>
+    <View style={[styles.section, { backgroundColor: p.canvas }]}>
       <View style={styles.inner}>
         <View style={styles.sectionHead}>
           <View style={[styles.chipSoft, { backgroundColor: p.card }]}>
@@ -302,10 +302,10 @@ export default function SignInScreen() {
       <View style={[styles.inner, wide && styles.honestRow]}>
         <View style={wide ? styles.honestLeft : styles.stack}>
           <View style={[styles.chipNavy, { borderColor: 'rgba(255,255,255,0.16)' }]}>
-            <Text style={[styles.chipNavyText, { color: p.accent }]}>The fine print, up front</Text>
+            <Text style={[styles.chipNavyText, { color: darkPalette.accent }]}>The fine print, up front</Text>
           </View>
           <Text style={[styles.h2, styles.honestTitle]}>
-            You&rsquo;re always the <Text style={{ color: p.accent }}>last</Text> set of eyes.
+            You&rsquo;re always the <Text style={{ color: darkPalette.accent }}>last</Text> set of eyes.
           </Text>
           <Text style={[styles.sectionLede, { color: HONEST_MUTED, marginTop: 12 }]}>
             We&rsquo;re honest about what software can and can&rsquo;t promise &mdash; especially
@@ -315,7 +315,7 @@ export default function SignInScreen() {
         <View style={wide ? styles.honestRight : styles.stack}>
           {HONEST.map((h) => (
             <View key={h.title} style={styles.honestPoint}>
-              <View style={[styles.honestCheck, { backgroundColor: p.accent }]}>
+              <View style={[styles.honestCheck, { backgroundColor: darkPalette.accent }]}>
                 <Ionicons name="checkmark" size={15} color={HONEST_INK} />
               </View>
               <View style={styles.flex1}>
@@ -380,7 +380,7 @@ export default function SignInScreen() {
 
   // ---- Footer ----
   const footer = (
-    <View style={[styles.footer, { backgroundColor: '#0F1B2E' }]}>
+    <View style={[styles.footer, { backgroundColor: '#100D0B' }]}>
       <View style={[styles.inner, styles.footerInner]}>
         <View style={styles.footerLeft}>
           <Image source={BANANA} style={styles.footerBanana} resizeMode="contain" />
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   navBanana: { width: 30, height: 34 },
-  brandName: { color: '#fff', fontSize: 19, fontWeight: '800', letterSpacing: -0.3, lineHeight: 21 },
+  brandName: { fontSize: 19, fontWeight: '800', letterSpacing: -0.3, lineHeight: 21 },
   brandSub: { fontSize: 9, fontWeight: '600', letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 1 },
   navCta: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 },
   navCtaText: { fontWeight: '700', fontSize: 14 },
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   eyebrowDot: { width: 7, height: 7, borderRadius: 999 },
-  eyebrowText: { color: '#fff', fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  eyebrowText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
   h1: { fontWeight: '800', letterSpacing: -1, marginBottom: 18 },
   lede: { fontSize: 17, lineHeight: 25, maxWidth: 460 },
   heroCta: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 26, marginBottom: 22 },
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   btnBanana: {},
-  btnGhost: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)' },
+  btnGhost: { borderWidth: 2, borderColor: 'rgba(168,153,138,0.6)' },
   btnText: { fontSize: 16, fontWeight: '700' },
   reassure: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   reassureItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   ticketFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16 },
   ticketStore: { fontSize: 13 },
   ticketCheckout: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999 },
-  ticketCheckoutText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  ticketCheckoutText: { fontSize: 13, fontWeight: '700' },
 
   // Grids (steps + cards)
   grid: { flexDirection: 'column', gap: 28 },
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   },
   honestCheck: { width: 28, height: 28, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   honestPointTitle: { color: '#fff', fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  honestPointBody: { color: 'rgba(213,234,255,0.72)', fontSize: 14, lineHeight: 21 },
+  honestPointBody: { color: 'rgba(243,233,220,0.72)', fontSize: 14, lineHeight: 21 },
   chipNavy: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   chipNavyText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
 
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
   footerInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 },
   footerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   footerBanana: { width: 22, height: 26 },
-  footerText: { color: 'rgba(213,234,255,0.6)', fontSize: 13 },
+  footerText: { color: 'rgba(243,233,220,0.6)', fontSize: 13 },
   footerLinks: { flexDirection: 'row', gap: 22 },
-  footerLink: { color: 'rgba(213,234,255,0.7)', fontSize: 13, fontWeight: '600' },
+  footerLink: { color: 'rgba(243,233,220,0.7)', fontSize: 13, fontWeight: '600' },
 });

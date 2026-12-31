@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -24,7 +25,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MascotMark } from '@/components/MascotMark';
 import { api, getErrorMessage } from '@/lib/api';
 import type { SavedRecipe } from '@/lib/types';
 import { useScrollBottomInset } from '@/lib/use-scroll-bottom-inset';
@@ -52,28 +52,30 @@ interface HomeTokens {
 }
 
 const light: HomeTokens = {
-  canvas: '#F5F2EA',
-  card: '#FFFFFF',
-  ink: '#1D2433',
-  muted: '#6E7686',
-  hairline: '#E7E4DB',
-  gold: '#FFC531',
-  onGold: '#1D2433',
-  builderBg: '#FBF3DC',
-  builderBorder: '#EBD9A6',
+  canvas: '#F4EEE3',
+  card: '#FFFCF6',
+  ink: '#261F19',
+  muted: '#6F6255',
+  hairline: '#E0D6C6',
+  gold: '#8C4A2F',
+  onGold: '#FFF8EE',
+  builderBg: '#FFFCF6',
+  builderBorder: '#E0D6C6',
 };
 
 const dark: HomeTokens = {
-  canvas: '#0B1626',
-  card: '#13233A',
-  ink: '#EAF2FE',
-  muted: '#97A6C2',
-  hairline: '#243953',
-  gold: '#FFC531',
-  onGold: '#20180A',
-  builderBg: '#221C0E',
-  builderBorder: '#4A3D1C',
+  canvas: '#171310',
+  card: '#221C18',
+  ink: '#F3E9DC',
+  muted: '#A8998A',
+  hairline: '#3A312B',
+  gold: '#D8A24A',
+  onGold: '#1C150D',
+  builderBg: '#221C18',
+  builderBorder: '#3A312B',
 };
+
+const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
 
 const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
@@ -139,7 +141,10 @@ export function HomeScreen({
       ),
     [genesis.kitchens],
   );
-  const feature = picks.length > 0 ? picks[tonightIndex(picks.length)] : undefined;
+  // Tonight means tonight: prefer dishes that fit an evening.
+  const quick = picks.filter((pick) => pick.dish.minutes <= 45);
+  const pool = quick.length > 0 ? quick : picks;
+  const feature = pool.length > 0 ? pool[tonightIndex(pool.length)] : undefined;
 
   const closeSearch = () => {
     setSearching(false);
@@ -154,14 +159,11 @@ export function HomeScreen({
       >
         {/* ---- Z1 · masthead — small, search demoted to a glyph ---- */}
         <View style={styles.masthead}>
-          <View style={styles.brand}>
-            <MascotMark size={30} />
-            <View>
-              <Text style={[styles.wordmark, { color: t.ink }]}>MC PEELS</Text>
-              <Text style={[styles.wordmarkSub, { color: t.muted }]}>
-                {householdName ? `cooking for ${householdName}` : 'the grocery concierge'}
-              </Text>
-            </View>
+          <View>
+            <Text style={[styles.wordmark, { color: t.ink }]}>MC Peels</Text>
+            {householdName ? (
+              <Text style={[styles.wordmarkSub, { color: t.muted }]}>cooking for {householdName}</Text>
+            ) : null}
           </View>
           <Pressable
             accessibilityRole="button"
@@ -192,6 +194,18 @@ export function HomeScreen({
           </>
         ) : (
           <>
+            {/* ---- the paste box comes first: saving a link is the point ---- */}
+            <MenuBuilder
+              tokens={t}
+              householdId={householdId}
+              previewMode={previewMode}
+              teases={genesis.teases}
+              hasKitchens={genesis.kitchens.length > 0}
+              onSaved={() => setShelfVersion((version) => version + 1)}
+              onOpenShelf={onOpenShelf}
+              onOpenFirstKitchen={onOpenFirstKitchen}
+            />
+
             {/* ---- Z2 · tonight's feature — a dish from your own kitchens,
                  dressed in that kitchen's costume ---- */}
             {feature ? (
@@ -220,20 +234,6 @@ export function HomeScreen({
                 />
               ))}
             </View>
-
-            {/* ---- Z5 · the menu builder — the block's intake. Feeding lives
-                 here, beside the kitchens it grows; buying lives on its own
-                 tab and gets one quiet signpost below ---- */}
-            <MenuBuilder
-              tokens={t}
-              householdId={householdId}
-              previewMode={previewMode}
-              teases={genesis.teases}
-              hasKitchens={genesis.kitchens.length > 0}
-              onSaved={() => setShelfVersion((version) => version + 1)}
-              onOpenShelf={onOpenShelf}
-              onOpenFirstKitchen={onOpenFirstKitchen}
-            />
 
             {onOpenAsk ? (
               <Pressable
@@ -438,13 +438,12 @@ function MenuBuilder({
 
   return (
     <View style={styles.builderWrap}>
-      <Text style={[styles.sectionLabel, { color: t.muted }]}>MENU BUILDER</Text>
-      <View style={[styles.builder, { backgroundColor: t.builderBg, borderColor: t.builderBorder }]}>
-        <Text style={[styles.builderLead, { color: t.ink }]}>
-          {firstRun
-            ? 'Pick three dishes you would actually eat — thirty seconds, and your first kitchen opens.'
-            : 'Feed it dishes — kitchens open themselves.'}
-        </Text>
+      <View style={styles.builderInner}>
+        {firstRun ? (
+          <Text style={[styles.builderLead, { color: t.ink }]}>
+            Pick three dishes you would actually eat — thirty seconds, and your first kitchen opens.
+          </Text>
+        ) : null}
 
         <View style={[styles.builderField, { backgroundColor: t.card, borderColor: t.hairline }]}>
           <Ionicons name="link-outline" size={16} color={t.muted} />
@@ -455,7 +454,7 @@ function MenuBuilder({
               setNote(null);
               setError(null);
             }}
-            placeholder="Paste a TikTok, pin, or recipe link"
+            placeholder="Paste a recipe link"
             placeholderTextColor={t.muted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -476,11 +475,14 @@ function MenuBuilder({
             {pulling ? (
               <ActivityIndicator size="small" color={t.onGold} />
             ) : (
-              <Ionicons name="arrow-down" size={15} color={t.onGold} />
+              <Text style={[styles.builderGoText, { color: t.onGold }]}>Save</Text>
             )}
           </Pressable>
         </View>
 
+        <Text style={[styles.builderNote, { color: t.muted }]}>
+          TikTok, Pinterest, Instagram or any recipe page
+        </Text>
         {error ? <Text style={[styles.builderNote, { color: '#C2483B' }]}>{error}</Text> : null}
         {note ? <Text style={[styles.builderNote, { color: t.muted }]}>{note}</Text> : null}
 
@@ -622,9 +624,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 14,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  wordmark: { fontSize: 12, fontWeight: '800', letterSpacing: 2.2 },
-  wordmarkSub: { fontSize: 11, marginTop: 1 },
+  wordmark: { fontFamily: SERIF, fontSize: 28, letterSpacing: -0.4 },
+  wordmarkSub: { fontSize: 12, marginTop: 1 },
   searchGlyph: {
     width: 34,
     height: 34,
@@ -771,32 +772,28 @@ const styles = StyleSheet.create({
   shelfOpenedText: { color: '#1D2433', fontSize: 8, fontWeight: '800', letterSpacing: 1.2 },
 
   // Z5 — the menu builder
-  builderWrap: { marginBottom: 4 },
-  builder: {
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 14,
-    gap: 10,
-  },
+  builderWrap: { marginBottom: 24, gap: 10 },
+  builderInner: { gap: 8 },
   builderLead: { fontSize: 13.5, lineHeight: 19, fontWeight: '600' },
   builderField: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 12,
-    paddingLeft: 12,
+    borderRadius: 16,
+    paddingLeft: 14,
     paddingRight: 6,
-    minHeight: 44,
+    minHeight: 56,
   },
-  builderInput: { flex: 1, fontSize: 13.5, paddingVertical: 10 },
+  builderInput: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 10 },
   builderGo: {
-    width: 32,
-    height: 32,
-    borderRadius: 999,
+    minWidth: 64,
+    height: 42,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  builderGoText: { fontSize: 14, fontWeight: '800' },
   builderNote: { fontSize: 11.5, lineHeight: 16 },
   builderChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   builderChip: {

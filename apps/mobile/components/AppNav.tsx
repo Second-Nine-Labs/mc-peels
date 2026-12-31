@@ -25,7 +25,6 @@ import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-
 import { useContext } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MascotMark } from '@/components/MascotMark';
 import { usePalette } from '@/lib/theme';
 
 /** Desktop starts here. Below it, thumbs; above it, a pointer and a wide window. */
@@ -90,8 +89,7 @@ export function AppNav({ state, descriptors, navigation, insets, variant }: AppN
       <View style={[styles.inner, isHeader && styles.headerInner]}>
         {isHeader ? (
           <View style={styles.brand}>
-            <MascotMark size={26} />
-            <Text style={[styles.wordmark, { color: p.text }]}>MC PEELS</Text>
+            <Text style={[styles.wordmark, { color: p.text }]}>MC Peels</Text>
           </View>
         ) : null}
 
@@ -156,7 +154,7 @@ const styles = StyleSheet.create({
   },
 
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  wordmark: { fontSize: 15, fontWeight: '900', letterSpacing: 1.4 },
+  wordmark: { fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }), fontSize: 20 },
 
   destinations: { flexDirection: 'row', flex: 1 },
   headerDestinations: { flex: 1, gap: 6 },

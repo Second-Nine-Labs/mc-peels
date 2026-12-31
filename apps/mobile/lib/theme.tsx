@@ -25,14 +25,9 @@ import {
 import { useColorScheme } from 'react-native';
 
 export interface Palette {
-  /** The bold brand blue. A *band*, not an infinite canvas (review §6). */
+  /** The page ground behind everything. */
   background: string;
-  /**
-   * The neutral page surface for lists and settings. In light mode this is the
-   * quiet counterpart to the brand blue; in dark mode there is no such split —
-   * the bold-blue treatment is a light-mode statement — so it resolves to the
-   * same ground as `background`.
-   */
+  /** The surface for lists and settings; currently the same as `background`. */
   canvas: string;
   card: string;
   text: string;
@@ -46,10 +41,10 @@ export interface Palette {
   onTint: string;
   /** Tint darkened until it clears AA as *text* on `tintSoft`. */
   tintInk: string;
-  /** Primary action button — navy so it pops on the blue canvas. */
+  /** Primary action button. */
   primary: string;
   onPrimary: string;
-  /** Playful banana-yellow accent — reserved for the big "go" moments. */
+  /** Warm accent, reserved for the big "go" moments. */
   accent: string;
   accentSoft: string;
   onAccent: string;
@@ -68,80 +63,62 @@ export interface Palette {
   chip: string;
 }
 
-// Bold, bright, fun. The canvas IS the brand blue (#208AEF — same as the app
-// icon + splash), white cards float on it, hero text goes white, and the
-// primary button is the mascot's deep navy so it never melts into the canvas.
+// A quiet shell: the kitchens bring the color, so everything around them stays
+// neutral, like a gallery wall. Light is warm paper, dark is warm charcoal.
 export const lightPalette: Palette = {
-  background: '#208AEF',
-  canvas: '#EEF3FA',
-  card: '#FFFFFF',
-  text: '#152238',
-  textMuted: '#5C6B85',
-  onBg: '#FFFFFF',
-  onBgMuted: '#D5EAFF',
-  border: '#E2EAF6',
-  tint: '#208AEF',
-  tintSoft: '#E6F1FE',
-  onTint: '#FFFFFF',
-  tintInk: '#1668C4',
-  primary: '#152238',
-  onPrimary: '#FFFFFF',
-  accent: '#FFC531',
-  accentSoft: '#FFF3D0',
-  onAccent: '#152238',
-  accentInk: '#96590A',
-  danger: '#E24B4A',
-  dangerSoft: '#FDECEB',
-  success: '#17A34A',
-  successSoft: '#E6F7EE',
-  warning: '#E38A00',
-  warningSoft: '#FEF1DC',
-  chip: '#EAF1FB',
+  background: '#F4EEE3',
+  canvas: '#F4EEE3',
+  card: '#FFFCF6',
+  text: '#261F19',
+  textMuted: '#6F6255',
+  onBg: '#261F19',
+  onBgMuted: '#6F6255',
+  border: '#E0D6C6',
+  tint: '#8C4A2F',
+  tintSoft: '#F1E1D6',
+  onTint: '#FFF8EE',
+  tintInk: '#7A3F27',
+  primary: '#8C4A2F',
+  onPrimary: '#FFF8EE',
+  accent: '#8C4A2F',
+  accentSoft: '#F1E1D6',
+  onAccent: '#FFF8EE',
+  accentInk: '#7A3F27',
+  danger: '#B93532',
+  dangerSoft: '#F8E3DF',
+  success: '#2F6B3F',
+  successSoft: '#E3EFE0',
+  warning: '#8A5A00',
+  warningSoft: '#F6E8C8',
+  chip: '#EDE5D7',
 };
 
-// Dark mode keeps its calm navy canvas — the bold-blue treatment is a
-// light-mode statement; at night the same tokens resolve to on-dark values.
-//
-// Three deliberate departures from the old values (design review §6):
-// - `primary` is no longer the same hex as `tint`. When both were #4FA4F2 the
-//   system literally could not distinguish "the action" from "an accent". The
-//   action is now a solid committed blue; the tint stays airy for links, icons,
-//   and selected states.
-// - `accent` has a dark value. #FFC531 hit ~11.6:1 against the canvas as a
-//   full-width fill — the glare on the cart screen. #E0A020 lands near 8:1:
-//   still emphatic, ~30% less luminous.
-// - The elevation ramp is wider. Canvas, card, and nested rows sat within a
-//   narrow band, so structure read as vague. Dark UIs need wider steps than
-//   light ones, not narrower.
 export const darkPalette: Palette = {
-  background: '#0A1120',
-  // No band/canvas split at night: there is no bold blue to step down from.
-  canvas: '#0A1120',
-  card: '#152743',
-  text: '#EAF2FE',
-  textMuted: '#97A6C2',
-  onBg: '#EAF2FE',
-  onBgMuted: '#97A6C2',
-  border: '#2B4467',
-  tint: '#4FA4F2',
-  tintSoft: '#132E52',
-  onTint: '#06192E',
-  // Already clears AA on the dark tintSoft (5.14:1), so it needs no darkening.
-  tintInk: '#4FA4F2',
-  primary: '#1D6FD1',
-  onPrimary: '#FFFFFF',
-  accent: '#E0A020',
-  accentSoft: '#3A2D08',
-  onAccent: '#20180A',
-  // The dark accent is already ink-legible on the dark ground (8.28:1).
-  accentInk: '#E0A020',
-  danger: '#F98A82',
-  dangerSoft: '#3A1B19',
-  success: '#4ADE80',
-  successSoft: '#0F2A1B',
-  warning: '#FBBF24',
-  warningSoft: '#33270A',
-  chip: '#1F3554',
+  background: '#171310',
+  canvas: '#171310',
+  card: '#221C18',
+  text: '#F3E9DC',
+  textMuted: '#A8998A',
+  onBg: '#F3E9DC',
+  onBgMuted: '#A8998A',
+  border: '#3A312B',
+  tint: '#D8A24A',
+  tintSoft: '#33291B',
+  onTint: '#1C150D',
+  tintInk: '#D8A24A',
+  primary: '#D8A24A',
+  onPrimary: '#1C150D',
+  accent: '#D8A24A',
+  accentSoft: '#33291B',
+  onAccent: '#1C150D',
+  accentInk: '#D8A24A',
+  danger: '#F28B82',
+  dangerSoft: '#3A1F1B',
+  success: '#8FCB8F',
+  successSoft: '#1F2C1C',
+  warning: '#E9B44C',
+  warningSoft: '#33270F',
+  chip: '#2C2521',
 };
 
 // ---------------------------------------------------------------------------
@@ -150,7 +127,7 @@ export const darkPalette: Palette = {
 /**
  * Which surface a piece of content is sitting on.
  *
- * `brand` is the bold blue band; `canvas` is the neutral page; `card` is a
+ * `brand` is the page ground; `canvas` is the neutral page; `card` is a
  * raised sheet on either of them.
  */
 export type Surface = 'brand' | 'canvas' | 'card';
