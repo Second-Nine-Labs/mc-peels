@@ -669,7 +669,7 @@ export function createApp() {
     // Vercel; in local dev the promise just runs on the long-lived server.
     if (!result.alreadySaved && artConfigured()) {
       waitUntil(
-        ensureRecipeArt(result.recipe.id).catch((err) =>
+        ensureRecipeArt(result.recipe.id, { chargeTo: c.get('userId') }).catch((err) =>
           console.error('Background art generation failed:', err),
         ),
       );
@@ -759,7 +759,10 @@ export function createApp() {
     }
     const input = await body(c, ensureKitchenArtSchema);
     const force = ['1', 'true'].includes(c.req.query('force') ?? '');
-    const result = await ensureKitchenDishArt(kitchenId, dishId, input, { force });
+    const result = await ensureKitchenDishArt(kitchenId, dishId, input, {
+      chargeTo: c.get('userId'),
+      force,
+    });
     return c.json({ status: result.status, art_url: result.artUrl });
   });
 
@@ -799,7 +802,7 @@ export function createApp() {
     });
     if (artConfigured() && (created || identity.hero_status === 'none')) {
       waitUntil(
-        ensureKitchenHero(householdId, input.cuisine).catch((err) =>
+        ensureKitchenHero(householdId, input.cuisine, { chargeTo: c.get('userId') }).catch((err) =>
           console.error('Background kitchen hero failed:', err),
         ),
       );

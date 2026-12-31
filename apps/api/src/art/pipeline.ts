@@ -17,6 +17,7 @@
 import { and, eq } from 'drizzle-orm';
 
 import { getHouseholdContext } from '../core/households.js';
+import { consumeUsage } from '../core/usage.js';
 import { getDb, schema } from '../db/client.js';
 import { env } from '../env.js';
 import type { GeneratedImage } from './gemini.js';
@@ -139,7 +140,7 @@ async function lookContextFor(householdId: string, cuisine: string): Promise<Loo
 
 export async function ensureRecipeArt(
   recipeId: string,
-  opts: { force?: boolean } = {},
+  opts: { chargeTo: string; force?: boolean },
 ): Promise<EnsureArtResult> {
   const rows = await getDb()
     .select()
@@ -151,6 +152,7 @@ export async function ensureRecipeArt(
   if (recipe.artUrl && !opts.force) return { status: 'exists', artUrl: recipe.artUrl };
   if (!artConfigured()) return { status: 'unconfigured', artUrl: recipe.artUrl ?? null };
 
+  await consumeUsage(opts.chargeTo, 'image');
   await setRecipeArt(recipeId, { artStatus: 'pending' });
 
   // Tiles read the kitchen's own look for the same reason the hero does: a
@@ -192,7 +194,7 @@ export async function ensureRecipeArtForUser(
   const recipe = rows[0];
   if (!recipe) return null;
   await getHouseholdContext(userId, recipe.householdId);
-  return ensureRecipeArt(recipeId, opts);
+  return ensureRecipeArt(recipeId, { ...opts, chargeTo: userId });
 }
 
 async function setRecipeArt(
@@ -231,7 +233,7 @@ export async function ensureKitchenDishArt(
   kitchenId: string,
   dishId: string,
   descriptor: Descriptor,
-  opts: { force?: boolean } = {},
+  opts: { chargeTo: string; force?: boolean },
 ): Promise<EnsureArtResult> {
   if (!artConfigured()) return { status: 'unconfigured', artUrl: null };
 
@@ -240,6 +242,7 @@ export async function ensureKitchenDishArt(
     if (existing) return { status: 'exists', artUrl: existing };
   }
 
+  await consumeUsage(opts.chargeTo, 'image');
   const result = await generateJudgeUpload(descriptor, kitchenId, `kitchens/${kitchenId}/${dishId}`);
   if (result.status === 'ok' && result.artUrl) {
     return { status: 'ok', artUrl: result.artUrl };
@@ -286,7 +289,7 @@ async function setHero(
 export async function ensureKitchenHero(
   householdId: string,
   cuisine: string,
-  opts: { force?: boolean } = {},
+  opts: { chargeTo: string; force?: boolean },
 ): Promise<EnsureArtResult> {
   if (!artConfigured()) return { status: 'unconfigured', artUrl: null };
 
@@ -304,6 +307,7 @@ export async function ensureKitchenHero(
   if (!identity) return { status: 'failed', artUrl: null, reasons: ['kitchen identity not found'] };
   if (identity.heroUrl && !opts.force) return { status: 'exists', artUrl: identity.heroUrl };
 
+  await consumeUsage(opts.chargeTo, 'image');
   await setHero(householdId, cuisine, { heroStatus: 'pending' });
 
   const label = humanizeCuisine(cuisine);

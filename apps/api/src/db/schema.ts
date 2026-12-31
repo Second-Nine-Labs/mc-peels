@@ -341,6 +341,21 @@ export const ssoHandoffNonces = pgTable('sso_handoff_nonces', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** One row per AI-spending action; see core/usage.ts. */
+export const usageEvents = pgTable(
+  'usage_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    kind: text('kind').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('usage_events_user_idx').on(t.userId, t.kind, t.createdAt),
+    index('usage_events_kind_idx').on(t.kind, t.createdAt),
+  ],
+);
+
 export const oauthRefreshTokens = pgTable(
   'oauth_refresh_tokens',
   {

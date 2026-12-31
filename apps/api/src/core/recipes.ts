@@ -14,6 +14,7 @@ import type { Recipe } from '../db/schema.js';
 import { normalizeSourceUrl, resolveSource } from '../ingest/resolve.js';
 import { upstreamError, validationError } from './errors.js';
 import { getHouseholdContext } from './households.js';
+import { consumeUsage } from './usage.js';
 
 export interface IngestRecipeInput {
   userId: string;
@@ -68,6 +69,8 @@ export async function ingestRecipe(input: IngestRecipeInput): Promise<IngestReci
     const unfurled = await findBySourceUrl(ctx.household.id, finalUrl);
     if (unfurled) return { recipe: unfurled, alreadySaved: true };
   }
+
+  await consumeUsage(input.userId, 'recipe');
 
   let extracted;
   try {

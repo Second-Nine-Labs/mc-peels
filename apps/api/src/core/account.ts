@@ -105,6 +105,7 @@ export async function deleteUserData(userId: string): Promise<DeletedArt> {
       schema.oauthRefreshTokens,
       schema.ssoHandoffNonces,
       schema.providerConnections,
+      schema.usageEvents,
     ]) {
       await tx.delete(table).where(eq(table.userId, userId));
     }

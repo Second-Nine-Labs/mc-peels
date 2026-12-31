@@ -10,7 +10,12 @@ Errors are always:
 ```
 
 Codes: `unauthorized` (401), `forbidden` (403), `not_found` (404), `validation_error` (400),
-`conflict` (409), `upstream_error` (502), `internal_error` (500).
+`conflict` (409), `rate_limited` (429), `upstream_error` (502), `internal_error` (500).
+
+Actions that call AI models (building a cart, saving a recipe, generating a
+picture or a new kitchen) are capped per user per day and per 30 days, with a
+daily cap across all users. Over a cap returns `429 rate_limited` with a message
+fit to show the user. Limits live in `apps/api/src/core/usage.ts`.
 
 ## Identity
 

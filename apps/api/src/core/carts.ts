@@ -23,6 +23,7 @@ import type {
 } from '../types.js';
 import { upstreamError, validationError } from './errors.js';
 import { getHouseholdContext } from './households.js';
+import { consumeUsage } from './usage.js';
 
 export interface CartSummary {
   id: string;
@@ -53,6 +54,8 @@ export async function createCart(input: CreateCartInput): Promise<CreateCartResu
   if (hasText === hasItems) {
     throw validationError('Provide exactly one of request_text or line_items.');
   }
+
+  await consumeUsage(input.userId, 'cart');
 
   let parsed: ParseResult;
   try {

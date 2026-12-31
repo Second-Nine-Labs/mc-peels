@@ -9,6 +9,7 @@ export type ApiErrorCode =
   | 'not_found'
   | 'validation_error'
   | 'conflict'
+  | 'rate_limited'
   | 'upstream_error'
   | 'internal_error';
 

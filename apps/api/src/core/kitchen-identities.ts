@@ -16,6 +16,7 @@ import { HOUSE_SEED, assertLegible } from '../ai/legibility.js';
 import { getDb, schema } from '../db/client.js';
 import type { IdentityPalette, KitchenIdentity } from '../db/schema.js';
 import { getHouseholdContext } from './households.js';
+import { consumeUsage } from './usage.js';
 
 export interface KitchenIdentityWire {
   cuisine: string;
@@ -109,6 +110,8 @@ export async function ensureKitchenIdentity(
 
   const existing = await findRow(householdId, input.cuisine);
   if (existing) return { identity: toWire(existing), created: false, householdId };
+
+  await consumeUsage(input.userId, 'kitchen');
 
   const spec = await generateIdentitySpec({
     cuisine: input.cuisine,

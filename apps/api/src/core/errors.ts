@@ -4,6 +4,7 @@
  * Codes and statuses match docs/api-contract.md exactly:
  *   unauthorized (401), forbidden (403), not_found (404),
  *   validation_error (400), conflict (409), not_connected (409),
+ *   rate_limited (429),
  *   upstream_error (502), internal_error (500).
  */
 
@@ -14,6 +15,7 @@ export type AppErrorCode =
   | 'validation_error'
   | 'conflict'
   | 'not_connected'
+  | 'rate_limited'
   | 'upstream_error'
   | 'internal_error';
 
@@ -53,6 +55,10 @@ export function conflict(message = 'Conflict'): AppError {
 /** The user has not linked (or needs to re-link) a provider account. */
 export function notConnected(message = 'Account not connected'): AppError {
   return new AppError('not_connected', message, 409);
+}
+
+export function rateLimited(message = 'Usage limit reached'): AppError {
+  return new AppError('rate_limited', message, 429);
 }
 
 export function upstreamError(message = 'Upstream service failed'): AppError {
