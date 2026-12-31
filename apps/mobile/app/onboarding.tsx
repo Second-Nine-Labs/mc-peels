@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DeleteAccount } from '@/components/DeleteAccount';
 import { MascotMark } from '@/components/MascotMark';
 import { Button, Card, Chip, DisplayTitle, ErrorBanner, EyebrowChip, Field, LoadingView } from '@/components/ui';
 import { StarterPicker } from '@/features/eats/StarterPicker';
@@ -208,6 +209,7 @@ export default function OnboardingScreen() {
           </Card>
 
           <Button title="Sign out" onPress={signOut} variant="ghost" style={styles.signOut} />
+          <DeleteAccount />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

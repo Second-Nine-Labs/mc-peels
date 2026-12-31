@@ -40,6 +40,20 @@ Returns the authenticated user and their memberships.
 Clients should treat the single membership as the active household; if a user has
 several, pass explicit `household_id` values to the endpoints below.
 
+### DELETE /api/v1/me
+
+Permanently deletes the signed-in account. Supabase session only; agent tokens
+cannot call it. Returns `204`.
+
+- A household with no other member is deleted with everything in it.
+- A shared household stays. Ownership passes to the longest-standing member if
+  no other owner remains, and the leaver's id is replaced with a zero UUID.
+- Tokens, linked provider accounts and the sign-in itself are removed.
+
+`502 upstream_error` means the data is gone but the sign-in could not be
+removed; calling again finishes the job. An access token issued before deletion
+still verifies until it expires.
+
 ## Households
 
 ### POST /api/v1/households

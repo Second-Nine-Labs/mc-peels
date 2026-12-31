@@ -16,6 +16,7 @@ import {
   TagInput,
   Toggle,
 } from '@/components/ui';
+import { DeleteAccount } from '@/components/DeleteAccount';
 import { api, getErrorMessage } from '@/lib/api';
 import { formatDate, prettifyFilterValue, prettifyRetailerKey } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -567,6 +568,7 @@ export default function HouseholdScreen() {
         onPress={signOut}
         style={styles.signOut}
       />
+      <DeleteAccount surface="canvas" />
     </ScrollView>
   );
 }

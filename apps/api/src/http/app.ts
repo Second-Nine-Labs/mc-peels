@@ -20,6 +20,7 @@ import {
 } from '../auth/sso.js';
 import { verifySupabaseToken } from '../auth/supabase.js';
 import { createApiToken, listApiTokens, revokeApiToken, verifyMcpToken } from '../auth/tokens.js';
+import { deleteAccount } from '../core/account.js';
 import {
   createCart,
   getCartWithItems,
@@ -448,6 +449,13 @@ export function createApp() {
         household: householdJson(m.household),
       })),
     });
+  });
+
+  // Permanent, in-app account deletion (App Store guideline 5.1.1(v)). Only a
+  // signed-in session reaches this sub-app, so agent tokens cannot call it.
+  api.delete('/me', async (c) => {
+    await deleteAccount(c.get('userId'));
+    return c.body(null, 204);
   });
 
   // Households -----------------------------------------------------------------

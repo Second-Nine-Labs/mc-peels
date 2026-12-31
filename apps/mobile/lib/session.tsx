@@ -28,6 +28,8 @@ interface SessionContextValue {
   meError: boolean;
   refreshMe: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Permanently delete this account, then drop the local session. */
+  deleteAccount: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
@@ -113,6 +115,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    await api.deleteAccount();
+    // The server-side user is gone, so there is no session left to revoke.
+    await supabase.auth.signOut({ scope: 'local' });
+  }, []);
+
   const value = useMemo<SessionContextValue>(
     () => ({
       session,
@@ -122,8 +130,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       meError,
       refreshMe,
       signOut,
+      deleteAccount,
     }),
-    [session, me, sessionLoaded, meLoaded, meError, refreshMe, signOut]
+    [session, me, sessionLoaded, meLoaded, meError, refreshMe, signOut, deleteAccount]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

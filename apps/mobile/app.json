@@ -7,6 +7,13 @@
     "icon": "./assets/images/icon.png",
     "scheme": "mcpeels",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.secondninelabs.mcpeels",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#208AEF",
@@ -31,6 +38,13 @@
     ],
     "experiments": {
       "reactCompiler": true
+    },
+    "owner": "secondninelabs",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f65a43e8-333d-492e-8908-12a9e1a39648"
+      }
     }
   }
 }

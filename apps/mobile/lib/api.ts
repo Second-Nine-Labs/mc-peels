@@ -132,6 +132,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 export const api = {
   // Identity -----------------------------------------------------------------
   getMe: () => request<MeResponse>('/me'),
+  deleteAccount: () => request<void>('/me', { method: 'DELETE' }),
 
   // Households ---------------------------------------------------------------
   createHousehold: (body: CreateHouseholdBody) =>

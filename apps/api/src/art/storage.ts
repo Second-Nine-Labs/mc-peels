@@ -88,3 +88,32 @@ export async function listKitchenArt(kitchenId: string): Promise<Record<string, 
   }
   return out;
 }
+
+/**
+ * Delete every object in `folder` whose name starts with `namePrefix` (all of
+ * them when empty). Goes through the Storage API: SQL deletes on
+ * storage.objects are blocked by Supabase.
+ */
+export async function removeArt(folder: string, namePrefix = ''): Promise<void> {
+  const { base, bucket, serviceKey } = bucketBase();
+  const headers = { authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json' };
+  const listed = await fetch(`${base}/storage/v1/object/list/${bucket}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ prefix: `${folder}/`, search: namePrefix, limit: 1000 }),
+  });
+  if (!listed.ok) throw new ArtStorageError(`Storage list failed (${listed.status})`);
+  const rows = (await listed.json()) as Array<{ name?: string }>;
+  const prefixes = rows
+    .map((row) => row.name ?? '')
+    .filter((name) => name && name.startsWith(namePrefix))
+    .map((name) => `${folder}/${name}`);
+  if (prefixes.length === 0) return;
+
+  const removed = await fetch(`${base}/storage/v1/object/${bucket}`, {
+    method: 'DELETE',
+    headers,
+    body: JSON.stringify({ prefixes }),
+  });
+  if (!removed.ok) throw new ArtStorageError(`Storage delete failed (${removed.status})`);
+}
