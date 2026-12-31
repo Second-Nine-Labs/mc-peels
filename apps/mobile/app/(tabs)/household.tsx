@@ -88,7 +88,9 @@ export default function HouseholdScreen() {
     try {
       const [detail, tokenList, connectionList] = await Promise.all([
         api.getHousehold(householdId),
-        api.listTokens().catch(() => ({ tokens: [] as TokenSummary[] })),
+        Platform.OS === 'web'
+          ? api.listTokens().catch(() => ({ tokens: [] as TokenSummary[] }))
+          : { tokens: [] as TokenSummary[] },
         // Absent on pre-rails servers; the card just shows the empty state.
         api.getConnections().catch(() => ({ connections: [] })),
       ]);
@@ -476,90 +478,93 @@ export default function HouseholdScreen() {
         )}
       </Card>
 
-      <Card elevated style={styles.section}>
-        <DisplayTitle text="Agent access (MCP)" size={20} color={p.text} style={styles.cardTitle} />
-        <Text style={[styles.helperText, { color: p.textMuted }]}>
-          Personal access tokens let an AI assistant (like Chief of Staff) build carts as you.
-          Agents only ever get checkout links — a human always completes the purchase.
-        </Text>
-        {newToken ? (
-          <View style={[styles.inviteBox, { backgroundColor: p.tintSoft }]}>
-            <Text style={[styles.tokenValue, { color: p.tint }]} selectable>
-              {newToken}
-            </Text>
-            {Platform.OS === 'web' ? (
-              <Button
-                title={tokenCopied ? 'Copied!' : 'Copy token'}
-                onPress={copyToken}
-                icon="copy-outline"
-              />
-            ) : null}
-            <Text style={[styles.helperText, { color: p.textMuted }]}>
-              Use the button — a hand-selected copy can silently miss characters, and the token
-              won’t be shown again.
-            </Text>
-          </View>
-        ) : null}
-        {tokens.map((token) => (
-          <View key={token.id} style={styles.memberRow}>
-            <View style={styles.tokenInfo}>
-              <Text style={[styles.memberName, { color: p.text }]}>{token.name}</Text>
-              <Text style={[styles.memberMeta, { color: p.textMuted }]}>
-                {token.last_used_at
-                  ? `last used ${formatDate(token.last_used_at)}`
-                  : 'never used'}
+      {/* Agent tokens are a web-only developer feature. */}
+      {Platform.OS === 'web' ? (
+        <Card elevated style={styles.section}>
+          <DisplayTitle text="Agent access (MCP)" size={20} color={p.text} style={styles.cardTitle} />
+          <Text style={[styles.helperText, { color: p.textMuted }]}>
+            Personal access tokens let an AI assistant (like Chief of Staff) build carts as you.
+            Agents only ever get checkout links — a human always completes the purchase.
+          </Text>
+          {newToken ? (
+            <View style={[styles.inviteBox, { backgroundColor: p.tintSoft }]}>
+              <Text style={[styles.tokenValue, { color: p.tint }]} selectable>
+                {newToken}
+              </Text>
+              {Platform.OS === 'web' ? (
+                <Button
+                  title={tokenCopied ? 'Copied!' : 'Copy token'}
+                  onPress={copyToken}
+                  icon="copy-outline"
+                />
+              ) : null}
+              <Text style={[styles.helperText, { color: p.textMuted }]}>
+                Use the button — a hand-selected copy can silently miss characters, and the token
+                won’t be shown again.
               </Text>
             </View>
-            <Button
-              title="Revoke"
-              variant="danger"
-              onPress={() => removeToken(token.id)}
-              style={styles.revokeButton}
-            />
-          </View>
-        ))}
-        <Field
-          label="New token name"
-          value={tokenName}
-          onChangeText={setTokenName}
-          placeholder="e.g. Chief of Staff"
-        />
-        <Button
-          title="Create token"
-          variant="secondary"
-          onPress={createToken}
-          loading={creatingToken}
-          disabled={tokenName.trim().length === 0}
-        />
+          ) : null}
+          {tokens.map((token) => (
+            <View key={token.id} style={styles.memberRow}>
+              <View style={styles.tokenInfo}>
+                <Text style={[styles.memberName, { color: p.text }]}>{token.name}</Text>
+                <Text style={[styles.memberMeta, { color: p.textMuted }]}>
+                  {token.last_used_at
+                    ? `last used ${formatDate(token.last_used_at)}`
+                    : 'never used'}
+                </Text>
+              </View>
+              <Button
+                title="Revoke"
+                variant="danger"
+                onPress={() => removeToken(token.id)}
+                style={styles.revokeButton}
+              />
+            </View>
+          ))}
+          <Field
+            label="New token name"
+            value={tokenName}
+            onChangeText={setTokenName}
+            placeholder="e.g. Chief of Staff"
+          />
+          <Button
+            title="Create token"
+            variant="secondary"
+            onPress={createToken}
+            loading={creatingToken}
+            disabled={tokenName.trim().length === 0}
+          />
 
-        <Text style={[styles.helperText, styles.verifyIntro, { color: p.textMuted }]}>
-          Not sure a copy took? Paste it here to check it against MC Peels before giving it to
-          your agent.
-        </Text>
-        <Field
-          label="Paste-check a token"
-          value={verifyInput}
-          onChangeText={(v: string) => {
-            setVerifyInput(v);
-            setVerifyResult(null);
-          }}
-          placeholder="mcp_…"
-          autoCapitalize="none"
-        />
-        <Button
-          title="Check token"
-          variant="secondary"
-          onPress={checkPastedToken}
-          loading={verifying}
-          disabled={verifyInput.trim().length === 0}
-        />
-        {verifyResult === 'valid' ? (
-          <SuccessBanner message="Token checks out — safe to paste into your agent." />
-        ) : null}
-        {verifyResult === 'invalid' ? (
-          <ErrorBanner message="No match. That string is not a working token — re-copy it with the Copy button and check again." />
-        ) : null}
-      </Card>
+          <Text style={[styles.helperText, styles.verifyIntro, { color: p.textMuted }]}>
+            Not sure a copy took? Paste it here to check it against MC Peels before giving it to
+            your agent.
+          </Text>
+          <Field
+            label="Paste-check a token"
+            value={verifyInput}
+            onChangeText={(v: string) => {
+              setVerifyInput(v);
+              setVerifyResult(null);
+            }}
+            placeholder="mcp_…"
+            autoCapitalize="none"
+          />
+          <Button
+            title="Check token"
+            variant="secondary"
+            onPress={checkPastedToken}
+            loading={verifying}
+            disabled={verifyInput.trim().length === 0}
+          />
+          {verifyResult === 'valid' ? (
+            <SuccessBanner message="Token checks out — safe to paste into your agent." />
+          ) : null}
+          {verifyResult === 'invalid' ? (
+            <ErrorBanner message="No match. That string is not a working token — re-copy it with the Copy button and check again." />
+          ) : null}
+        </Card>
+      ) : null}
 
       <Button
         title="Sign out"

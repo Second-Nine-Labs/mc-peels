@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Static on purpose: policy pages must load without sign-in or JavaScript.
+     Keep in step with what the app actually does (lib/legal.ts, AI consent). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy - MC Peels</title>
+<style>
+  :root { --bg:#ffffff; --text:#16263c; --muted:#52657d; --link:#1768c4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1b2d; --text:#eef3fa; --muted:#9db0c7; --link:#57a1f0; } }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:40px 20px 64px; }
+  main { max-width:660px; margin:0 auto; }
+  h1 { font-size:30px; line-height:1.2; }
+  h2 { font-size:19px; margin:32px 0 8px; }
+  p, ul { margin:10px 0; } ul { padding-left:22px; } li { margin:6px 0; }
+  .muted { color:var(--muted); font-size:14px; } a { color:var(--link); }
+  nav { margin-top:40px; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy</h1>
+<p class="muted">MC Peels, from Second 9 Labs. Last updated December 30, 2026.</p>
+<p>MC Peels turns what you say you want into a grocery cart. This page says what we collect to do that, who receives it and how to delete it.</p>
+
+<h2>What we collect</h2>
+<ul>
+<li>Your email address and password. Sign-in is handled by Supabase, which stores the password only in hashed form.</li>
+<li>Your household: name, postal code, country, preferred store and who belongs to it.</li>
+<li>Your dietary profile: allergens, excluded ingredients, preferred brands, filters and notes.</li>
+<li>What you ask for, and the carts, saved recipe links and recipes that come from it.</li>
+<li>If you link a Kroger account, the access tokens Kroger issues. They are stored encrypted. We never see your Kroger password.</li>
+<li>If you create access tokens for an assistant, a fingerprint of each token, its name and when it was last used.</li>
+<li>Ordinary server logs kept by our hosting providers.</li>
+</ul>
+<p>We do not show ads, and we do not sell your data.</p>
+
+<h2>Who receives it</h2>
+<ul>
+<li><strong>Anthropic (Claude):</strong> what you ask for, your household dietary profile, the contents of recipe links you save, and dish names and generated pictures. Your email address and password are not sent. The app asks for your agreement before any of this happens.</li>
+<li><strong>Google (Gemini):</strong> dish names and descriptions, to draw artwork.</li>
+<li><strong>Instacart:</strong> the items in your cart, their quantities and filters, and your postal code to find stores. You check out on Instacart under its own privacy policy.</li>
+<li><strong>Kroger:</strong> items to price or add to your cart, and your postal code to find a store.</li>
+<li><strong>Sites you save recipes from:</strong> we fetch the link you give us, including from services such as TikTok and YouTube.</li>
+<li><strong>Supabase and Vercel:</strong> they host our database, sign-in, files and servers.</li>
+<li><strong>Assistants you connect:</strong> an assistant you authorize can act as you in MC Peels.</li>
+</ul>
+<p>We may also disclose information if the law requires it.</p>
+
+<h2>Household sharing</h2>
+<p>Everyone in a household can see and change its dietary profile, carts and saved recipes. Invite only people you trust with them.</p>
+
+<h2>Keeping and deleting</h2>
+<p>We keep your data while you have an account. You can delete the account in the app, on the Household screen. That removes your sign-in, access tokens and linked store accounts. A household with nobody else in it is deleted with its contents. A shared household stays for its other members, including what you added to it, with your account identifier removed. Services that already received data handle it under their own policies.</p>
+
+<h2>Children</h2>
+<p>MC Peels is not meant for children under 13.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes we will update the date above. Questions or requests: <a href="mailto:collective@secondninelabs.com">collective@secondninelabs.com</a>.</p>
+<nav><a href="/">MC Peels</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/support">Support</a></nav>
+</main>
+</body>
+</html>

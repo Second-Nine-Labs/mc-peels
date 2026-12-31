@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MascotMark } from '@/components/MascotMark';
 import { Button, ErrorBanner, Field } from '@/components/ui';
+import { openLegal } from '@/lib/legal';
 import { supabase } from '@/lib/supabase';
 import { usePalette } from '@/lib/theme';
 
@@ -386,8 +387,11 @@ export default function SignInScreen() {
           <Text style={styles.footerText}>&copy; 2026 Second 9 Labs &mdash; a tool from the kitchen</Text>
         </View>
         <View style={styles.footerLinks}>
-          <Text style={styles.footerLink}>Privacy</Text>
-          <Text style={styles.footerLink}>Terms</Text>
+          {(['privacy', 'terms', 'support'] as const).map((page) => (
+            <Text key={page} accessibilityRole="link" style={styles.footerLink} onPress={() => openLegal(page)}>
+              {page[0].toUpperCase() + page.slice(1)}
+            </Text>
+          ))}
         </View>
       </View>
     </View>

@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { api } from './api';
+import { AI_CONSENT_VERSION } from './legal';
 import { supabase } from './supabase';
 import type { Membership, MeResponse } from './types';
 
@@ -30,6 +31,9 @@ interface SessionContextValue {
   signOut: () => Promise<void>;
   /** Permanently delete this account, then drop the local session. */
   deleteAccount: () => Promise<void>;
+  /** True once this user has agreed to the current AI data sharing terms. */
+  aiConsented: boolean;
+  acceptAiConsent: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
@@ -121,6 +125,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
+  // Kept on the auth user, so it follows them across devices.
+  const aiConsented = session?.user.user_metadata?.ai_consent_version === AI_CONSENT_VERSION;
+
+  const acceptAiConsent = useCallback(async () => {
+    const { error } = await supabase.auth.updateUser({
+      data: { ai_consent_version: AI_CONSENT_VERSION, ai_consented_at: new Date().toISOString() },
+    });
+    if (error) throw error;
+  }, []);
+
   const value = useMemo<SessionContextValue>(
     () => ({
       session,
@@ -131,8 +145,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       refreshMe,
       signOut,
       deleteAccount,
+      aiConsented,
+      acceptAiConsent,
     }),
-    [session, me, sessionLoaded, meLoaded, meError, refreshMe, signOut, deleteAccount]
+    [session, me, sessionLoaded, meLoaded, meError, refreshMe, signOut, deleteAccount, aiConsented, acceptAiConsent]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

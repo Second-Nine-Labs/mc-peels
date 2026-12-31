@@ -33,11 +33,12 @@ const STANDALONE_ROUTES = [
 /**
  * Auth gate (task + PRD section 6):
  * - signed out            -> (auth) group
+ * - signed in, no AI consent -> ai-consent
  * - signed in, no household -> onboarding
  * - signed in + household   -> (tabs)
  */
 function AuthGate({ children }: { children: ReactNode }) {
-  const { session, membership, ready } = useSession();
+  const { session, membership, ready, aiConsented } = useSession();
   const segments = useSegments();
   const router = useRouter();
 
@@ -63,15 +64,18 @@ function AuthGate({ children }: { children: ReactNode }) {
 
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboarding = segments[0] === 'onboarding';
+    const inConsent = segments[0] === 'ai-consent';
 
     if (!session) {
       if (!inAuthGroup) router.replace('/(auth)/sign-in');
+    } else if (!aiConsented) {
+      if (!inConsent) router.replace('/ai-consent');
     } else if (!membership) {
       if (!inOnboarding) router.replace('/onboarding');
-    } else if (inAuthGroup || inOnboarding) {
+    } else if (inAuthGroup || inOnboarding || inConsent) {
       router.replace('/(tabs)');
     }
-  }, [ready, session, membership, segments, router]);
+  }, [ready, session, membership, aiConsented, segments, router]);
 
   if (!ready) {
     return <LoadingView />;
@@ -121,6 +125,7 @@ function RootChrome() {
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="ai-consent" options={{ headerShown: false }} />
           <Stack.Screen name="connect" options={{ headerShown: false }} />
           <Stack.Screen name="oauth/authorize" options={{ headerShown: false }} />
           <Stack.Screen name="auth/handoff" options={{ headerShown: false }} />
