@@ -31,6 +31,7 @@ import { deleteConnection, listConnections, saveConnection } from '../core/conne
 import { krogerHandoff } from '../core/handoff.js';
 import { refreshOffers } from '../core/offers.js';
 import { AppError, notFound, unauthorized, validationError } from '../core/errors.js';
+import { pingDatabase } from '../core/keepalive.js';
 import { getKrogerClient } from '../fulfillment/kroger/client.js';
 import {
   buildAuthorizeUrl,
@@ -211,6 +212,14 @@ export function createApp() {
       exposeHeaders: ['mcp-session-id'],
     }),
   );
+
+  // Daily Vercel cron (vercel.json). Supabase pauses Free projects that see
+  // little database activity over 7 days, which takes sign-in down with it.
+  // Public on purpose: it returns no data and the reads are trivial.
+  app.get('/cron/keepalive', async (c) => {
+    await pingDatabase();
+    return c.json({ ok: true });
+  });
 
   // Friendly root so visiting the bare domain in a browser shows the service
   // is alive instead of a 404 (this host serves the API, not the consumer app).
