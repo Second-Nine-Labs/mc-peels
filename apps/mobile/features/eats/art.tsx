@@ -53,7 +53,7 @@ export function registerKitchenArt(kitchenId: string, map: Record<string, string
 
 /** Art resolution, in priority order — every restaurant, one path:
  *   bundled manifest → generated kitchen tile → shelf recipe art → fallback. */
-function artFor(restaurant: Restaurant, dish: Dish): ImageSourcePropType | null {
+export function artFor(restaurant: Restaurant, dish: Dish): ImageSourcePropType | null {
   const manifest = dishArt(restaurant.id, dish.id);
   if (manifest) return manifest;
   const remote = REMOTE_KITCHEN_ART.get(`${restaurant.id}/${dish.id}`);

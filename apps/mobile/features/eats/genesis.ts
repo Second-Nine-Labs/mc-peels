@@ -128,6 +128,9 @@ function toDish(recipe: SavedRecipe): Dish {
     heat: (recipe.heat ?? undefined) as Dish['heat'],
     note: recipe.creator ? `saved from ${recipe.creator}` : undefined,
     artUrl: recipe.art_url,
+    steps: recipe.steps,
+    sourceUrl: recipe.source_url,
+    creator: recipe.creator,
     ingredients: recipe.ingredients.map((ingredient) => ({
       name: ingredient.name,
       quantity: ingredient.quantity ?? undefined,

@@ -32,6 +32,9 @@ import {
   type TokenSummary,
 } from '@/lib/types';
 
+/** Third Brain stays connected, but its token tools are out of sight for now. */
+const SHOW_AGENT_ACCESS = false;
+
 /** First entry per retailer_key wins; order is preserved. */
 function dedupeByRetailerKey(list: Retailer[]): Retailer[] {
   const seen = new Set<string>();
@@ -478,8 +481,8 @@ export default function HouseholdScreen() {
         )}
       </Card>
 
-      {/* Agent tokens are a web-only developer feature. */}
-      {Platform.OS === 'web' ? (
+      {/* Agent tokens: a web-only developer feature, currently hidden. */}
+      {SHOW_AGENT_ACCESS && Platform.OS === 'web' ? (
         <Card elevated style={styles.section}>
           <DisplayTitle text="Agent access (MCP)" size={20} color={p.text} style={styles.cardTitle} />
           <Text style={[styles.helperText, { color: p.textMuted }]}>

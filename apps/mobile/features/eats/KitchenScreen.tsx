@@ -9,8 +9,7 @@
  *   Z2  sticky bar  — kitchen mark + course chips; pins under the notch and
  *                     jumps between sections.
  *   Z3  menu        — scannable dish cards (tile · name · sub · meta · add)
- *                     that unfold into the full spec (story, note, GOST line,
- *                     ingredients) in place.
+ *                     that open the full-screen RecipePage.
  *   Z4  order bar   — pinned once anything is selected; launches the plan
  *                     through the same usePlan flow the bespoke screens used.
  *
@@ -30,7 +29,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useScrollBottomInset } from '@/lib/use-scroll-bottom-inset';
@@ -38,6 +37,7 @@ import { useScrollBottomInset } from '@/lib/use-scroll-bottom-inset';
 import { DishTile } from './art';
 import { useKitchenArt } from './useKitchenArt';
 import type { KitchenCostume } from './costume';
+import { RecipePage } from './RecipePage';
 import type { Dish, RestaurantScreenProps } from './types';
 import { usePlan } from './usePlan';
 
@@ -138,8 +138,8 @@ export function KitchenScreen({
     [restaurant],
   );
 
-  // Deep link (home search / picks rail): unfold the dish and bring it up
-  // once its row has reported a layout position.
+  // Deep link (home search / picks rail): the recipe opens over the menu; also
+  // scroll the menu to it, once its row has reported a layout position.
   useEffect(() => {
     if (!initialDishId || didDeepLink.current) return;
     const timer = setTimeout(() => {
@@ -159,7 +159,11 @@ export function KitchenScreen({
     }
   };
 
+  const openDish = restaurant.dishes.find((dish) => dish.id === openId);
+  const closeDish = useCallback(() => setOpenId(null), []);
+
   return (
+    <View style={styles.safe}>
     <SafeAreaView style={[styles.safe, { backgroundColor: t.canvas }]} edges={['top']}>
       <ScrollView
         ref={scrollRef}
@@ -297,9 +301,8 @@ export function KitchenScreen({
                       costume={costume}
                       dish={dish}
                       family={family}
-                      open={openId === dish.id}
                       inPlan={selected.has(dish.id)}
-                      onOpen={() => setOpenId(openId === dish.id ? null : dish.id)}
+                      onOpen={() => setOpenId(dish.id)}
                       onToggle={() => toggle(dish.id)}
                     />
                   </View>
@@ -341,7 +344,7 @@ export function KitchenScreen({
             </View>
             <Pressable
               accessibilityRole="button"
-              onPress={launch}
+              onPress={() => void launch()}
               disabled={building}
               style={({ pressed }) => [
                 styles.launch,
@@ -356,6 +359,23 @@ export function KitchenScreen({
         </Animated.View>
       ) : null}
     </SafeAreaView>
+    {openDish ? (
+      <View style={StyleSheet.absoluteFill}>
+        <RecipePage
+          key={openDish.id}
+          costume={costume}
+          dish={openDish}
+          inPlan={selected.has(openDish.id)}
+          shopCount={chosen.length + (selected.has(openDish.id) ? 0 : 1)}
+          building={building}
+          error={error}
+          onShop={() => void launch(openDish)}
+          onToggle={() => toggle(openDish.id)}
+          onClose={closeDish}
+        />
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -365,13 +385,12 @@ interface DishCardProps {
   costume: KitchenCostume;
   dish: Dish;
   family?: string;
-  open: boolean;
   inPlan: boolean;
   onOpen: () => void;
   onToggle: () => void;
 }
 
-function DishCard({ costume, dish, family, open, inPlan, onOpen, onToggle }: DishCardProps) {
+function DishCard({ costume, dish, family, inPlan, onOpen, onToggle }: DishCardProps) {
   const { restaurant, tokens: t, voice } = costume;
   const meta = costume.dishMeta?.(dish) ?? null;
 
@@ -381,7 +400,6 @@ function DishCard({ costume, dish, family, open, inPlan, onOpen, onToggle }: Dis
       <View style={styles.dishTop}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
           onPress={onOpen}
           style={({ pressed }) => [styles.dishOpen, { opacity: pressed ? 0.75 : 1 }]}
         >
@@ -395,7 +413,7 @@ function DishCard({ costume, dish, family, open, inPlan, onOpen, onToggle }: Dis
                 {dish.sub}
               </Text>
             ) : null}
-            <Text style={[styles.dishDesc, { color: t.inkSoft }]} numberOfLines={open ? 0 : 1}>
+            <Text style={[styles.dishDesc, { color: t.inkSoft }]} numberOfLines={1}>
               {dish.description}
             </Text>
             {meta ? (
@@ -424,52 +442,6 @@ function DishCard({ costume, dish, family, open, inPlan, onOpen, onToggle }: Dis
           </Text>
         </Pressable>
       </View>
-
-      {open ? (
-        <View style={[styles.detail, { borderTopColor: t.paper }]}>
-          {dish.note ? (
-            <Text style={[styles.note, { color: t.ink }]}>“{dish.note}”</Text>
-          ) : null}
-          <View style={styles.specHead}>
-            {dish.gost ? (
-              <Text style={[styles.gost, { color: t.accent, fontFamily: family }]}>{dish.gost}</Text>
-            ) : null}
-            <Text style={[styles.specMeta, { color: t.inkSoft, fontFamily: family }]}>
-              {dish.minutes} min · serves {dish.serves}
-            </Text>
-          </View>
-          <View style={styles.specList}>
-            {dish.ingredients.map((ingredient) => (
-              <Text key={ingredient.name} style={[styles.specLine, { color: t.ink, fontFamily: family }]}>
-                {ingredient.pantry
-                  ? `— ${ingredient.name} · pantry, assumed`
-                  : `— ${[ingredient.quantity, ingredient.unit, ingredient.name]
-                      .filter(Boolean)
-                      .join(' ')}`}
-              </Text>
-            ))}
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: inPlan }}
-            onPress={onToggle}
-            style={({ pressed }) => [
-              styles.detailAction,
-              inPlan ? { backgroundColor: t.accent, borderColor: t.accent } : { borderColor: t.accent },
-              { opacity: pressed ? 0.8 : 1 },
-            ]}
-          >
-            <Text
-              style={[
-                styles.detailActionText,
-                { color: inPlan ? t.onAccent : t.accent, fontFamily: family },
-              ]}
-            >
-              {inPlan ? voice.remove : voice.add}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -557,7 +529,7 @@ const styles = StyleSheet.create({
   dishOpen: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dishBody: { flex: 1, gap: 1 },
   dishName: { fontSize: 16, fontWeight: '900', letterSpacing: -0.1 },
-  dishSub: { fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase' },
+  dishSub: { fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase', textAlign: 'left' },
   dishDesc: { fontSize: 12, lineHeight: 16.5, marginTop: 2 },
   dishMeta: { fontSize: 10, letterSpacing: 0.6, marginTop: 3, fontWeight: '700' },
   addDot: {
@@ -569,23 +541,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addDotText: { fontSize: 17, fontWeight: '800', lineHeight: 20 },
-
-  // Dish detail
-  detail: { borderTopWidth: 1.5, padding: 12, paddingTop: 10, gap: 8 },
-  note: { fontFamily: 'Georgia', fontStyle: 'italic', fontSize: 13.5, lineHeight: 19 },
-  specHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  gost: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  specMeta: { fontSize: 11 },
-  specList: { gap: 2 },
-  specLine: { fontSize: 12, lineHeight: 17 },
-  detailAction: {
-    alignSelf: 'flex-start',
-    borderWidth: 2,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 3,
-  },
-  detailActionText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
 
   // Z4
   order: {

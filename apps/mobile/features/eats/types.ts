@@ -45,6 +45,11 @@ export interface Dish {
   /** Generated art URL (shelf-minted dishes) — bundled manifest art wins. */
   artUrl?: string | null;
   ingredients: DishIngredient[];
+  /** Method, in order (saved recipes). */
+  steps?: string[];
+  /** Where a saved recipe came from, and who made it. */
+  sourceUrl?: string | null;
+  creator?: string | null;
 }
 
 /** Every restaurant screen speaks this contract; the costume is its own. */

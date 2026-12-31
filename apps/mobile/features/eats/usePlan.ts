@@ -54,8 +54,10 @@ export function usePlan({
     });
   };
 
-  const launch = async () => {
-    if (building || chosen.length === 0) return;
+  /** `also` shops one more dish (the open recipe) along with the plan. */
+  const launch = async (also?: Dish) => {
+    const shopping = also && !selected.has(also.id) ? [...chosen, also] : chosen;
+    if (building || shopping.length === 0) return;
     setError(null);
 
     if (previewMode || !householdId) {
@@ -67,7 +69,7 @@ export function usePlan({
     try {
       const result = await api.createCart({
         household_id: householdId,
-        line_items: planToLineItems(plan),
+        line_items: planToLineItems(consolidatePlan(shopping)),
       });
       onCartBuilt?.(result);
       setSelected(new Set());
