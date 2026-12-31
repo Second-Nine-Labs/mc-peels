@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MascotMark } from '@/components/MascotMark';
 import { Button, ErrorBanner, Field } from '@/components/ui';
 import { openLegal } from '@/lib/legal';
 import { supabase } from '@/lib/supabase';
@@ -32,36 +31,36 @@ const REASSURANCE = ['You always check out yourself', 'we never see your card', 
 const STEPS = [
   {
     num: '01',
-    kicker: 'Say it',
-    title: 'Ask in plain words',
-    body: 'Type or tell it what you want, the way you’d say it to a partner. No hunting through listings, no filter menus.',
+    kicker: 'Paste it',
+    title: 'Drop in the link',
+    body: 'A TikTok, a pin, an Instagram post or any recipe page. No typing out ingredients from a video you keep pausing.',
   },
   {
     num: '02',
-    kicker: 'We filter it',
-    title: 'Your diet, applied',
-    body: 'Organic-preferring, grass-fed, brands you trust, things you avoid — your household’s rules ride along on every item, automatically.',
+    kicker: 'We read it',
+    title: 'A recipe you can use',
+    body: 'Ingredients, steps and a picture of the dish, with a link back to whoever made it.',
   },
   {
     num: '03',
-    kicker: 'You check out',
-    title: 'One tap to Instacart',
-    body: 'Get a ready-to-checkout link at your store. You review and pay on Instacart. MC Peels never touches your card.',
+    kicker: 'You cook it',
+    title: 'Shop, then cook',
+    body: 'Send the ingredients to Instacart with your household’s rules applied. Check out there, then cook from the recipe page.',
   },
 ];
 
 const HONEST = [
   {
-    title: 'Checkout stays on Instacart',
-    body: 'MC Peels builds the cart and hands you a link. You pick the store, review the cart, and pay — signed into your own Instacart account.',
+    title: 'Some recipes are rebuilt',
+    body: 'If a post doesn’t spell out the whole recipe, MC Peels works it out from what’s there and says so on the recipe. Give those a second look before you cook.',
   },
   {
-    title: 'We never touch your card',
-    body: 'No card numbers, no Instacart passwords, nothing to store. MC Peels only ever assembles the list. Your money moves on Instacart, not here.',
+    title: 'Checkout stays on Instacart',
+    body: 'MC Peels builds the cart and hands you a link. You review it and pay on Instacart. We never see your card or your Instacart password.',
   },
   {
     title: 'Filters aren’t guarantees',
-    body: '“Organic” and “no peanuts” are strong preferences we apply for you — not a certification. For real sensitivities, your review at checkout is the safety gate.',
+    body: '“Organic” and “no peanuts” are preferences we apply for you, not a certification. For real sensitivities, your review at checkout is the safety gate.',
   },
 ];
 
@@ -122,61 +121,44 @@ export default function SignInScreen() {
   );
 
   // ---- Hero ----
-  const cartTicket = (
+  const recipeTicket = (
     <View style={[styles.ticketWrap, wide ? styles.ticketWrapWide : styles.ticketWrapNarrow]}>
-      <Image source={BANANA} style={styles.ticketBanana} resizeMode="contain" />
       <View style={[styles.ticket, { backgroundColor: p.card }]}>
-        <Text style={[styles.ticketLabel, { color: p.textMuted }]}>You said</Text>
-        <Text style={[styles.ticketQuote, { color: p.text }]}>organic bananas, blueberries, grass-fed beef</Text>
+        <Text style={[styles.ticketLabel, { color: p.textMuted }]}>You pasted</Text>
+        <Text style={[styles.ticketLink, { color: p.tint }]} numberOfLines={1}>
+          tiktok.com/@somecook/fesenjoon
+        </Text>
 
         <View style={styles.ticketDivider}>
           <View style={[styles.ticketDividerLine, { backgroundColor: p.tintSoft }]} />
-          <Text style={[styles.ticketDividerText, { color: p.tint }]}>MC PEELS FILLED THE CART</Text>
+          <Text style={[styles.ticketDividerText, { color: p.tint }]}>MC PEELS READ IT</Text>
           <View style={[styles.ticketDividerLine, { backgroundColor: p.tintSoft }]} />
         </View>
 
-        {[
-          { name: 'Bananas', tags: [['Organic', 'organic']] },
-          { name: 'Blueberries', tags: [['Organic', 'organic']] },
-          { name: 'Ground beef', tags: [['Grass-fed', 'grass'], ['Organic', 'organic']] },
-        ].map((line, i) => (
+        <Text style={[styles.ticketQuote, { color: p.text }]}>Fesenjoon ba Morgh</Text>
+        <Text style={[styles.ticketStore, styles.ticketMeta, { color: p.textMuted }]}>
+          Walnut and pomegranate chicken stew, serves 4
+        </Text>
+
+        {['Chicken thighs', 'Walnuts', 'Pomegranate molasses'].map((name, i) => (
           <View
-            key={line.name}
+            key={name}
             style={[styles.ticketRow, { borderBottomColor: p.border }, i === 0 && { borderTopWidth: 1, borderTopColor: p.border }]}
           >
-            <View style={styles.ticketRowLeft}>
-              <View style={[styles.check, { backgroundColor: p.success }]}>
-                <Ionicons name="checkmark" size={13} color="#fff" />
+            <Text style={[styles.ticketItem, { color: p.text }]}>{name}</Text>
+            {i === 0 ? (
+              <View style={[styles.tag, { backgroundColor: p.successSoft }]}>
+                <Text style={[styles.tagText, { color: p.success }]}>Organic</Text>
               </View>
-              <Text style={[styles.ticketItem, { color: p.text }]}>{line.name}</Text>
-            </View>
-            <View style={styles.ticketTags}>
-              {line.tags.map(([label, kind]) => (
-                <View
-                  key={label}
-                  style={[
-                    styles.tag,
-                    kind === 'organic'
-                      ? { backgroundColor: p.successSoft }
-                      : { backgroundColor: p.accentSoft },
-                  ]}
-                >
-                  <Text style={[styles.tagText, { color: kind === 'organic' ? p.success : '#9A6B00' }]}>
-                    {label}
-                  </Text>
-                </View>
-              ))}
-            </View>
+            ) : null}
           </View>
         ))}
 
         <View style={styles.ticketFoot}>
-          <Text style={[styles.ticketStore, { color: p.textMuted }]}>
-            at <Text style={{ color: p.text, fontWeight: '700' }}>your preferred store</Text>
-          </Text>
+          <Text style={[styles.ticketStore, { color: p.textMuted }]}>plus the steps</Text>
           <View style={[styles.ticketCheckout, { backgroundColor: p.primary }]}>
-            <Text style={[styles.ticketCheckoutText, { color: p.onPrimary }]}>Check out on Instacart</Text>
-            <Ionicons name="arrow-forward" size={14} color="#fff" />
+            <Text style={[styles.ticketCheckoutText, { color: p.onPrimary }]}>Shop the ingredients</Text>
+            <Ionicons name="arrow-forward" size={14} color={p.onPrimary} />
           </View>
         </View>
       </View>
@@ -189,15 +171,14 @@ export default function SignInScreen() {
         <View style={wide ? styles.heroCol : styles.stack}>
           <View style={[styles.eyebrow, { backgroundColor: p.chip }]}>
             <View style={[styles.eyebrowDot, { backgroundColor: p.accent }]} />
-            <Text style={[styles.eyebrowText, { color: p.onBg }]}>Groceries, in plain words</Text>
+            <Text style={[styles.eyebrowText, { color: p.onBg }]}>Save it, then actually cook it</Text>
           </View>
           <Text style={[styles.h1, { color: p.onBg, fontSize: wide ? 58 : 42, lineHeight: wide ? 60 : 46 }]}>
-            Just <Text style={{ color: p.accent }}>say</Text> what you want.
+            Paste the link. Get the <Text style={{ color: p.accent }}>recipe</Text>.
           </Text>
           <Text style={[styles.lede, { color: p.onBgMuted }]}>
-            Tell MC Peels &ldquo;organic bananas, blueberries, grass-fed beef.&rdquo; You get a
-            ready-to-checkout cart at your store &mdash; already filtered to your household&rsquo;s
-            diet. Open the link, check out, done.
+            That video you saved and never made? Paste it in. You get the ingredients, the steps,
+            a picture of the dish, and a cart ready for Instacart.
           </Text>
           <View style={styles.heroCta}>
             <Pressable style={[styles.btn, styles.btnBanana, { backgroundColor: p.accent }]} onPress={() => router.push('/(auth)/sign-up')}>
@@ -217,7 +198,7 @@ export default function SignInScreen() {
             ))}
           </View>
         </View>
-        <View style={wide ? styles.heroCartCol : styles.stack}>{cartTicket}</View>
+        <View style={wide ? styles.heroCartCol : styles.stack}>{recipeTicket}</View>
       </View>
     </View>
   );
@@ -232,8 +213,8 @@ export default function SignInScreen() {
           </View>
           <Text style={[styles.h2, { color: p.text }]}>Three steps, and most of them aren&rsquo;t yours.</Text>
           <Text style={[styles.sectionLede, { color: p.textMuted }]}>
-            You do the asking and the checking out. MC Peels does the tedious part in the middle
-            &mdash; the part where you used to tick &ldquo;organic&rdquo; box by box.
+            You paste and you cook. MC Peels does the writing down, the list and the shopping prep in
+            between.
           </Text>
         </View>
         <View style={[styles.grid, wide && styles.gridRow]}>
@@ -253,9 +234,9 @@ export default function SignInScreen() {
 
   // ---- Why it's different ----
   const cards = [
-    { icon: 'list-outline', bg: p.tintSoft, ic: p.tint, title: 'One profile, every cart', body: 'Set your household’s diet once — organic, grass-fed, the brands you trust, the stuff you steer clear of. It applies to every order without you lifting a finger.' },
-    { icon: 'sparkles-outline', bg: p.accentSoft, ic: p.accentInk, title: 'An app and an assistant', body: 'Use MC Peels yourself on your phone, or let your AI assistant place the order for you. Same brain behind both doors — your diet applies either way.' },
-    { icon: 'shield-checkmark-outline', bg: p.successSoft, ic: p.success, title: 'Honest about the hard parts', body: 'Filters are preferences, not promises. For real allergies, you’re the last set of eyes at checkout — and we tell you so, every time. No over-promising.' },
+    { icon: 'restaurant-outline', bg: p.accentSoft, ic: p.accentInk, title: 'Kitchens of your own', body: 'Save a few dishes from one cuisine and a kitchen opens for them, with its own name, look and voice.' },
+    { icon: 'list-outline', bg: p.tintSoft, ic: p.tint, title: 'Your rules, every cart', body: 'Set your household’s diet once: organic, grass-fed, the brands you trust, the things you steer clear of.' },
+    { icon: 'chatbubble-outline', bg: p.successSoft, ic: p.success, title: 'Or just say it', body: 'No recipe tonight? Type “bananas, blueberries, ground beef” and get a cart from plain words.' },
   ] as const;
 
   const whyDifferent = (
@@ -265,10 +246,10 @@ export default function SignInScreen() {
           <View style={[styles.chipSoft, { backgroundColor: p.card }]}>
             <Text style={[styles.chipSoftText, { color: p.tint }]}>Why it&rsquo;s different</Text>
           </View>
-          <Text style={[styles.h2, { color: p.text }]}>Set your kitchen&rsquo;s rules once.</Text>
+          <Text style={[styles.h2, { color: p.text }]}>Your saves, finally cooked.</Text>
           <Text style={[styles.sectionLede, { color: p.textMuted }]}>
-            Grocery apps make you do the translation every single time. MC Peels learns it once and
-            carries it forward.
+            Saved videos pile up and dinner gets ordered anyway. MC Peels turns them into somewhere
+            you cook from.
           </Text>
         </View>
         <View style={[styles.grid, wide && styles.gridRow]}>
@@ -277,17 +258,7 @@ export default function SignInScreen() {
               <View style={[styles.cardIcon, { backgroundColor: c.bg }]}>
                 <Ionicons name={c.icon} size={24} color={c.ic} />
               </View>
-              <Text style={[styles.h3, { color: p.text }]}>
-                {c.title.split(/( and )/).map((part, i) =>
-                  part === ' and ' ? (
-                    <Text key={i} style={{ color: p.accent }}>
-                      {' '}and{' '}
-                    </Text>
-                  ) : (
-                    part
-                  ),
-                )}
-              </Text>
+              <Text style={[styles.h3, { color: p.text }]}>{c.title}</Text>
               <Text style={[styles.body, { color: p.textMuted }]}>{c.body}</Text>
             </View>
           ))}
@@ -333,11 +304,9 @@ export default function SignInScreen() {
   const finale = (
     <View style={[styles.section, styles.finale, { backgroundColor: p.background }]} onLayout={captureY('signin')}>
       <View style={[styles.inner, styles.finaleInner]}>
-        <MascotMark size={84} />
-        <Text style={[styles.finaleTitle, { color: p.onBg }]}>Stop translating your grocery list.</Text>
+        <Text style={[styles.finaleTitle, { color: p.onBg }]}>Stop saving. Start cooking.</Text>
         <Text style={[styles.finaleLede, { color: p.onBgMuted }]}>
-          Sign in to pick up where your kitchen left off &mdash; or make an account and set your
-          household&rsquo;s diet once.
+          Sign in to get back to your kitchens, or make an account and paste your first link.
         </Text>
 
         <View style={[styles.signInCard, { backgroundColor: p.card }]}>
@@ -492,10 +461,11 @@ const styles = StyleSheet.create({
   ticketWrap: { position: 'relative' },
   ticketWrapWide: {},
   ticketWrapNarrow: { marginTop: 20 },
-  ticketBanana: { position: 'absolute', top: -38, right: -8, width: 92, height: 104, zIndex: 2 },
   ticket: { borderRadius: 24, padding: 24, boxShadow: '0px 30px 60px rgba(6, 25, 46, 0.55)' },
   ticketLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase' },
-  ticketQuote: { fontSize: 21, fontWeight: '700', lineHeight: 27, marginTop: 4, maxWidth: '82%' },
+  ticketQuote: { fontSize: 21, fontWeight: '700', lineHeight: 27, marginTop: 4 },
+  ticketLink: { fontSize: 15, fontWeight: '600', marginTop: 4 },
+  ticketMeta: { marginTop: 2, marginBottom: 12 },
   ticketDivider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18, marginBottom: 6 },
   ticketDividerLine: { flex: 1, height: 2, borderRadius: 2 },
   ticketDividerText: { fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
@@ -508,10 +478,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderStyle: 'dashed',
   },
-  ticketRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
-  check: { width: 22, height: 22, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   ticketItem: { fontSize: 16, fontWeight: '600' },
-  ticketTags: { flexDirection: 'row', gap: 6, flexShrink: 0 },
   tag: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
   tagText: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
   ticketFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16 },

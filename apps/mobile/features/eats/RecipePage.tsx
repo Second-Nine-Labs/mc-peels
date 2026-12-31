@@ -99,6 +99,13 @@ export function RecipePage({
               <Text style={[styles.note, { color: t.ink }]}>“{dish.note}”</Text>
             ) : null}
 
+            {dish.reconstructed ? (
+              <Text style={[styles.footnote, { color: t.inkSoft }]}>
+                The post didn&rsquo;t spell out the whole recipe, so parts were worked out. Check it
+                before you cook.
+              </Text>
+            ) : null}
+
             <Text accessibilityRole="header" style={[styles.heading, { color: t.ink }]}>
               Ingredients
             </Text>

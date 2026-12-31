@@ -50,6 +50,8 @@ export interface Dish {
   /** Where a saved recipe came from, and who made it. */
   sourceUrl?: string | null;
   creator?: string | null;
+  /** The recipe was rebuilt from hints, not read in full from the source. */
+  reconstructed?: boolean;
 }
 
 /** Every restaurant screen speaks this contract; the costume is its own. */

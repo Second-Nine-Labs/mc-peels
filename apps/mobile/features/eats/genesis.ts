@@ -131,6 +131,7 @@ function toDish(recipe: SavedRecipe): Dish {
     steps: recipe.steps,
     sourceUrl: recipe.source_url,
     creator: recipe.creator,
+    reconstructed: recipe.provenance === 'reconstructed',
     ingredients: recipe.ingredients.map((ingredient) => ({
       name: ingredient.name,
       quantity: ingredient.quantity ?? undefined,
